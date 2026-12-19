@@ -1,0 +1,38 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+._*
+
+# virtual environments
+.venv/
+venv/
+env/
+ENV/
+.python-version
+
+# secrets / credentials
+.env
+.env.*
+*.pem
+*.key
+secrets*
+credentials*
+*.secret
+
+# caches and large data (the small cached price JSONs in */data/ are tracked on purpose)
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+*.parquet
+*.feather
+*.h5
+*.hdf5
+*.pkl
+*.pickle
+*.zip
+*.tar.gz
+
+# editors
+.idea/
+.vscode/
