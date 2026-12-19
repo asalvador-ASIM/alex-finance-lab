@@ -22,17 +22,22 @@ What this does
    is fitted on the first 60% of the data, then traded on the
    last 40% it never saw. Signals are computed at the close and
    executed at the NEXT close — no lookahead.
-4. Includes transaction costs (5 bps per leg per trade) and reports
-   trades, win rate, total P&L, max drawdown. If it fails
-   out-of-sample, the result is the result: record the kill, don't
-   tune the thresholds until it passes.
+4. Sizes each trade as one unit of the tested spread: shares_y for
+   $10,000 of y, hedged with beta x shares_y of x.
+5. Includes transaction costs (5 bps of traded notional per leg per
+   trade) and reports trades, win rate, total P&L, max drawdown. If
+   it fails out-of-sample, the result is the result: record the
+   kill, don't tune the thresholds until it passes.
 
 Data: Yahoo Finance chart API (free, no key), cached in data/ as
-JSON so runs are reproducible offline. --refresh re-downloads.
-Dates: 2021-12-02 to 2026-12-01 (1,254 trading days), fetched 2026-12-01.
+JSON so runs are reproducible offline. --refresh re-downloads and
+OVERWRITES the cache. Set LAB_OFFLINE=1 to forbid any download.
+KO/PEP/NVDA/AMD: 2021-12-02 to 2026-12-01 (fetched 2026-12-01);
+the other 20 tickers: 2021-12-03 to 2026-12-02 (fetched 2026-12-02);
+1,254 trading days each.
 
 This is a learning / portfolio project. Not financial advice, not
-a trading signal, not connected to the firm's asim-bench work.
+a trading signal.
 
 Usage:
     python3 pairs_trading.py                 # KO / PEP
@@ -74,11 +79,17 @@ Z_EXIT = 0.5
 # ---------------------------------------------------------------- data
 
 def fetch_prices(symbol, refresh=False):
-    """Daily closes from Yahoo Finance chart API; cached in data/."""
+    """Daily closes from Yahoo Finance chart API; cached in data/.
+
+    Returns (dates, prices) with missing closes dropped. With
+    LAB_OFFLINE=1 a missing cache file raises instead of downloading.
+    """
     path = os.path.join(DATA_DIR, f"{symbol}.json")
     if not refresh and os.path.exists(path):
         with open(path) as f:
             raw = json.load(f)
+    elif os.environ.get("LAB_OFFLINE") == "1":
+        raise RuntimeError(f"LAB_OFFLINE=1 but {path} needs a download")
     else:
         url = (f"https://query1.finance.yahoo.com/v8/finance/chart/"
                f"{symbol}?range=5y&interval=1d")
@@ -179,14 +190,30 @@ def half_life(spread):
 
 # ---------------------------------------------------------------- backtest
 
+def hedge_shares(beta, shares_y):
+    """Shares of x per position: beta x shares_y.
+
+    beta comes from regressing price y on price x in levels, so it is
+    a share ratio. Scaling it by capital / px instead would put on a
+    position that is not the spread the cointegration test approved.
+    """
+    return beta * shares_y
+
+
 def backtest(dates, px, py, beta, capital=CAPITAL_PER_SIDE,
              cost_bps=COST_BPS_PER_LEG):
     """Z-score spread rule, out-of-sample by construction: the caller
     passes only the out-of-sample slice; beta was fitted earlier.
 
     Signal at close t (rolling 60-day z of the spread), executed at
-    close t+1. Long the spread = long y, short beta*x. Short the
-    spread = the reverse. Dollar-neutral: $capital on each leg.
+    close t+1. Long the spread = long shares_y of y, short
+    beta * shares_y of x; short the spread = the reverse. shares_y is
+    set so the y leg is $capital at entry, and the x leg is sized in
+    shares from the hedge ratio, so the position holds exactly one
+    unit of the traded spread (py - beta*px) per y share and its P&L
+    is shares_y * change in spread. The x leg's dollar size is
+    therefore beta * shares_y * px, not $capital.
+    Costs are cost_bps of each leg's actual traded notional.
     Any open position is force-closed at the last close and logged.
     Returns (trades, equity_curve, summary).
     """
@@ -201,15 +228,16 @@ def backtest(dates, px, py, beta, capital=CAPITAL_PER_SIDE,
     trades = []
     equity = []
 
-    def trade_cost():
-        return 2 * capital * cost_bps / 10_000  # both legs
+    def trade_cost(i):
+        notional = shares_y * py[i] + abs(shares_x) * px[i]
+        return notional * cost_bps / 10_000
 
     def open_trade(i, direction):
         nonlocal cash, pos, shares_y, shares_x
         nonlocal entry_idx, entry_py, entry_px, entry_cost
         shares_y = capital / py[i]
-        shares_x = beta * capital / px[i]
-        entry_cost = trade_cost()
+        shares_x = hedge_shares(beta, shares_y)
+        entry_cost = trade_cost(i)
         cash -= entry_cost
         pos, entry_idx = direction, i
         entry_py, entry_px = py[i], px[i]
@@ -220,7 +248,7 @@ def backtest(dates, px, py, beta, capital=CAPITAL_PER_SIDE,
         pnl_x = -shares_x * (px[i] - entry_px)
         if pos < 0:  # short spread: signs flip
             pnl_y, pnl_x = -pnl_y, -pnl_x
-        exit_cost = trade_cost()
+        exit_cost = trade_cost(i)
         gross = pnl_y + pnl_x
         cash += gross - exit_cost  # realise the trade P&L into cash
         trades.append({
@@ -319,12 +347,15 @@ def run(sym_x, sym_y, refresh=False):
     print("BACKTEST (out-of-sample, costs included)")
     print(f"  rule: enter |z| > {Z_ENTRY} (60-day window), "
           f"exit |z| < {Z_EXIT}, next-close execution")
-    print(f"  cost: {COST_BPS_PER_LEG} bps per leg per trade, "
-          f"${CAPITAL_PER_SIDE:,.0f} per side")
+    print(f"  sizing: ${CAPITAL_PER_SIDE:,.0f} of {sym_y} per trade, "
+          f"hedged with beta x shares_y of {sym_x}")
+    print(f"  cost: {COST_BPS_PER_LEG} bps of traded notional per leg "
+          f"per trade")
     print(f"  trades: {s['n_trades']}, win rate: "
           f"{100 * s['win_rate']:.0f}%")
     print(f"  total P&L: ${s['total_net']:,.2f} "
-          f"({s['return_pct']:+.2f}% on ${2 * CAPITAL_PER_SIDE:,.0f})")
+          f"({s['return_pct']:+.2f}% of a ${2 * CAPITAL_PER_SIDE:,.0f} "
+          f"starting account)")
     print(f"  max drawdown: {s['max_drawdown_pct']:.2f}%")
     print(f"  avg hold: {s['avg_hold_days']:.1f} days")
     for t in trades:
@@ -404,13 +435,38 @@ def test_backtest_accounting():
           f"trades; equity change == sum of trade P&L")
 
 
+def test_hedge_sizing_trades_the_spread():
+    """Each trade's gross P&L must equal shares_y * change in spread."""
+    rng = np.random.default_rng(5)
+    n = 400
+    x = 50 + np.cumsum(rng.normal(0, 0.5, n))
+    y = 100 + 2.0 * (x - 50) + rng.normal(0, 1.0, n)
+    beta, capital = 2.0, CAPITAL_PER_SIDE
+    dates = [f"day-{i}" for i in range(n)]
+    oos = slice(100, n)
+    trades, _eq, _s = backtest(dates[oos], x[oos], y[oos], beta)
+    assert trades, "expected synthetic trades"
+    assert hedge_shares(beta, 30.0) == 60.0
+    spread = y - beta * x
+    for t in trades:
+        i, j = int(t["entry"][4:]), int(t["exit"][4:])
+        sign = 1.0 if t["direction"] == "long spread" else -1.0
+        expected = sign * (capital / y[i]) * (spread[j] - spread[i])
+        assert abs(t["gross"] - expected) < 1e-6, (t, expected)
+        old_x = beta * capital / x[i]
+        assert abs(old_x - hedge_shares(beta, capital / y[i])) > 1.0
+    print(f"  ok: hedge = beta x shares_y; gross P&L == shares_y x "
+          f"change in spread on all {len(trades)} synthetic trades")
+
+
 def run_tests():
     print("Self-tests (synthetic data with known ground truth):")
     test_eg_recovers_beta_and_rejects()
     test_eg_independent_walks_do_not_reject()
     test_adf_stationary_vs_walk()
     test_backtest_accounting()
-    print("All 4 self-tests passed.")
+    test_hedge_sizing_trades_the_spread()
+    print("All 5 self-tests passed.")
 
 
 if __name__ == "__main__":
