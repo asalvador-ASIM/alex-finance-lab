@@ -14,11 +14,12 @@ jobs:
         python-version: ["3.9", "3.12"]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      # setup-uv installs standalone CPython builds, so 3.9 works even on
+      # runner images that setup-python no longer ships 3.9 for.
+      - uses: astral-sh/setup-uv@v5
         with:
           python-version: ${{ matrix.python-version }}
-          cache: pip
-      - run: pip install -r requirements.txt
+      - run: uv pip install -r requirements.txt
       - name: Self-tests, analyses and charts (offline, cached data)
         run: python run_all.py
       - name: Charts and data unchanged by the run
