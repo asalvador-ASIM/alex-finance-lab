@@ -22,5 +22,7 @@ jobs:
       - run: uv pip install -r requirements.txt
       - name: Self-tests, analyses and charts (offline, cached data)
         run: python run_all.py
-      - name: Charts and data unchanged by the run
-        run: git diff --exit-code -- docs/assets '*/data/*.json'
+      # Charts are not compared: optimizer output can differ in the last
+      # bits across CPUs/BLAS builds, which changes PNG bytes but not results.
+      - name: Cached price data unchanged by the run
+        run: git diff --exit-code -- '*/data/*.json'

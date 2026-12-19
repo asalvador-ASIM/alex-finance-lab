@@ -30,6 +30,9 @@ Total: 20/20 self-tests. Before the hedge-sizing fix the same fresh clone
 (commit 0e8637b) passed 19/19 (pairs had 4 tests). The new pairs test
 fails if the old `beta × capital / price_x` sizing is restored.
 
-Charts are byte-identical across reruns of `scripts/make_charts.py`.
+Charts are byte-identical across reruns of `scripts/make_charts.py` on
+the same machine (here, on both Python versions). On other hardware the
+efficient-frontier PNG can differ in its bytes because SLSQP output varies
+in the last floating-point bits; the plotted results do not change.
 CI (`.github/workflows/tests.yml`) runs `python run_all.py` on Python 3.9
-and 3.12.
+and 3.12 and checks that the cached price data is unchanged.

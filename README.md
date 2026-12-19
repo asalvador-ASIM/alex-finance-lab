@@ -136,7 +136,7 @@ python3 run_all.py            # or: python3 run_all.py --tests
 `run_all.py` sets `LAB_OFFLINE=1`, so it uses only the cached Yahoo closes
 in `*/data/` and fails rather than downloading. It runs the 20 self-tests,
 every analysis, and regenerates the four charts in `docs/assets/` via
-`scripts/make_charts.py` (byte-identical on rerun). Exit code is non-zero
+`scripts/make_charts.py` (byte-identical on rerun on the same machine). Exit code is non-zero
 if any step fails.
 
 ## Research rules: pre-registration and kill criteria
