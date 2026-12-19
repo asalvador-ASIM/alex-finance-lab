@@ -7,8 +7,11 @@ is a pairs-trading strategy; that is Project 2, not built here.
 **Goal (Alex's words, 2026-12-01):** build projects that would look good to
 an employer or to Eller College for getting into finance.
 
-**Status:** starter built and verified, 2026-12-01. Run it, then extend it —
-the extensions below are the part that makes it employer-proof.
+**Status:** starter built and verified 2026-12-01; demo numbers below
+reproduced exactly on 2026-12-19. Run it, then extend it — the
+extensions below are the part that makes it employer-proof.
+
+![Payoff vs model value and gamma surface](../docs/assets/options-hero.png)
 
 ## What is here
 
@@ -24,7 +27,8 @@ python3 options_pricer.py          # demo: one ATM option, all three methods
 python3 options_pricer.py --test   # 6 self-tests (must all pass)
 ```
 
-Demo case (S=$100, K=$100, T=0.5 yr, r=5%, σ=20%), verified 2026-12-01:
+Demo case (S=$100, K=$100, T=0.5 yr, r=5%, σ=20%), verified 2026-12-01,
+reproduced 2026-12-19:
 
 - Call: Black-Scholes **$6.8887**, binomial (500 steps) **$6.8859**,
   Monte Carlo **$6.9044** (SE $0.0220) — all three agree.
@@ -75,19 +79,11 @@ backtest is the trap to avoid.
 5. **Monte Carlo for a path-dependent payoff** (e.g. Asian or barrier):
    the closed form no longer exists, so Monte Carlo + tree is the check.
 
-## Project 2 — pairs trading (outline only, not built yet)
+## Project 2 — pairs trading
 
-- Pick a pair on statistics, not on the names sounding similar
-  (the reel's examples: Coca-Cola / Pepsi, Nvidia / AMD).
-- Test cointegration (not just correlation), define the spread and a
-  z-score entry/exit rule, include transaction costs and slippage,
-  and test out-of-sample. If it fails out-of-sample, record the kill —
-  a failed test with a written reason is a better portfolio piece than
-  a backtest that only works in-sample.
+Built: see [`../pairs-trading-project/`](../pairs-trading-project/).
 
 ## What this is not
 
 - Not financial advice, not a trading signal, and not a recommendation
   to trade options. No market data is fetched, no trade is placed.
-- Not connected to the firm's asim-bench work or its COO — this is a
-  separate learning/portfolio project.

@@ -6,14 +6,16 @@ Built to look good to an employer / Eller College — which here means
 showing the method *and* its failure mode, not just a frontier plot.
 
 **Learning/portfolio project only. Not financial advice, not a
-recommendation to hold these weights, separate from firm work.**
+recommendation to hold these weights.**
+
+![In-sample efficient frontier](../docs/assets/markowitz-hero.png)
 
 ## Run it
 
 ```
 python3 markowitz.py            # full run on cached data
 python3 markowitz.py --test     # 6 self-tests (synthetic)
-python3 markowitz.py --refresh  # re-download prices from Yahoo
+python3 markowitz.py --refresh  # re-download prices (overwrites the cache)
 ```
 
 ## Method
@@ -29,10 +31,17 @@ python3 markowitz.py --refresh  # re-download prices from Yahoo
   (risk-free assumed 4%, stated), plus a min-vol variant with the
   covariance shrunk 20% toward its diagonal. Equal weight is the
   benchmark — it uses no estimates at all.
-- Fixed weights held out-of-sample on the last 40%
-  (2024-12-02 → 2026-12-02). No costs, taxes, or rebalancing.
+- Weights held constant out-of-sample on the last 40%
+  (2024-12-02 → 2026-12-02): `portfolio_stats` applies the same
+  weights to every day's returns, which is a portfolio **rebalanced
+  back to target daily at zero cost**. No costs or taxes. A
+  buy-and-hold (drifting-weight) variant has not been run.
 
-## Results (run 2026-12-04)
+## Results (run 2026-12-04; reproduced exactly 2026-12-19)
+
+Method for every out-of-sample number below: constant weights,
+daily rebalanced, zero costs, risk-free 4%, split-adjusted closes.
+Boundary rerun still pending (see `docs/RESULTS.md`).
 
 In-sample mu ranged from JNJ 0.4%/yr to LLY 43.7%/yr — with a
 standard error on each mu estimate of roughly **10–17%/yr**. The
@@ -93,7 +102,8 @@ the noisiest input (mu) degraded most.
   min-vol always wins.
 - Split-adjusted closes only — dividend payers (JNJ, XOM) are
   understated, which biases mu against exactly the defensive names.
-- Fixed weights, no rebalancing, no transaction costs or taxes.
+- Constant weights rebalanced daily at zero cost (real rebalancing
+  costs money); no transaction costs or taxes.
 - Risk-free 4% is an assumption; Sharpe rankings are mildly
   sensitive to it.
 - This is a textbook exercise on 8 stocks. It is **not** an
