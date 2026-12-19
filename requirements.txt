@@ -1,0 +1,4 @@
+# Python 3.9+. Pinned to the versions the self-tests were verified on.
+numpy==2.0.2
+scipy==1.13.1
+matplotlib==3.9.4  # charts only (scripts/make_charts.py)
