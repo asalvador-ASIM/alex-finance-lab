@@ -5,6 +5,7 @@
 ![self-tests 20/20](https://img.shields.io/badge/self--tests-20%2F20%20(rerun%202026--12--19)-16a34a)
 ![runs offline](https://img.shields.io/badge/data-cached%2C%20runs%20offline-6b7280)
 ![no forward test registered](https://img.shields.io/badge/forward%20tests-none%20registered-ea580c)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2563eb)](LICENSE)
 
 **Alex Salvador — quantitative finance portfolio.** Four small, fully
 self-tested projects: an options pricer, a pairs-trading study, a
@@ -160,4 +161,7 @@ scripts/make_charts.py    regenerates docs/assets/*.png
 docs/                     RESULTS, TESTING, PREREGISTRATION, assets/
 run_all.py                one-command offline run
 requirements.txt          pinned: numpy 2.0.2, scipy 1.13.1, matplotlib 3.9.4
+LICENSE                   MIT
 ```
+
+Code is released under the [MIT License](LICENSE). Copyright (c) 2026 Alex Salvador.
