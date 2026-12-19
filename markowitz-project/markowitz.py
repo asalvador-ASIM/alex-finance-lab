@@ -19,9 +19,10 @@ What this does
 3. Solves three long-only, fully-invested portfolios on those
    estimates: minimum-volatility, maximum-Sharpe, and an
    equal-weight benchmark that uses no estimates at all.
-4. Holds those fixed weights OUT OF SAMPLE on the last 40% the
-   estimates never saw, and reports annualised return, volatility,
-   Sharpe, and max drawdown for each.
+4. Holds those weights constant OUT OF SAMPLE on the last 40% the
+   estimates never saw (rebalanced back to target every day, no
+   costs), and reports annualised return, volatility, Sharpe, and
+   max drawdown for each.
 5. Stress-tests the inputs, because that is the honest core of
    Markowitz: mu estimated from history is extremely noisy, so the
    "optimal" weights swing hard when mu moves a little. Two checks:
@@ -39,11 +40,11 @@ serious benchmark, not a straw man.
 
 Data: Yahoo Finance chart API closes cached in data/ (copied from
 the pairs project cache, fetched 2026-12-01/02; split-adjusted, not
-dividend-adjusted). --refresh re-downloads.
+dividend-adjusted). --refresh re-downloads and overwrites the cache;
+LAB_OFFLINE=1 forbids any download.
 
 This is a learning / portfolio project. Not financial advice, not a
-recommendation to hold these weights, not connected to the firm's
-asim-bench work.
+recommendation to hold these weights.
 
 Usage:
     python3 markowitz.py            # full run on cached data
@@ -76,11 +77,17 @@ MU_SHIFT = 0.02           # +/-2%/yr stress on expected returns
 # ---------------------------------------------------------------- data
 
 def fetch_prices(symbol, refresh=False):
-    """Daily closes from Yahoo Finance chart API; cached in data/."""
+    """Daily closes from Yahoo Finance chart API; cached in data/.
+
+    Returns (dates, prices) with missing closes dropped. With
+    LAB_OFFLINE=1 a missing cache file raises instead of downloading.
+    """
     path = os.path.join(DATA_DIR, f"{symbol}.json")
     if not refresh and os.path.exists(path):
         with open(path) as f:
             raw = json.load(f)
+    elif os.environ.get("LAB_OFFLINE") == "1":
+        raise RuntimeError(f"LAB_OFFLINE=1 but {path} needs a download")
     else:
         url = (f"https://query1.finance.yahoo.com/v8/finance/chart/"
                f"{symbol}?range=5y&interval=1d")
@@ -149,7 +156,12 @@ def max_sharpe_weights(mu, cov, rf=RISK_FREE):
 
 
 def portfolio_stats(weights, rets, rf=RISK_FREE):
-    """Annualised stats for fixed weights on a returns matrix."""
+    """Annualised stats for constant weights on a returns matrix.
+
+    rets @ weights applies the same weights every day, i.e. the
+    portfolio is rebalanced to target daily at zero cost. A
+    buy-and-hold (drifting-weight) portfolio would differ.
+    """
     port = rets @ weights
     ann_ret = float(port.mean() * TRADING_DAYS)
     ann_vol = float(port.std(ddof=1) * np.sqrt(TRADING_DAYS))
@@ -186,7 +198,8 @@ def run(refresh=False):
     print(f"Data: {dates[0]} -> {dates[-1]}, {n} return days; "
           f"in-sample {dates[0]}->{dates[split - 1]} ({split}d), "
           f"out-of-sample {dates[split]}->{dates[-1]} ({n - split}d)")
-    print(f"Assumptions: long-only, fully invested, fixed weights OOS, "
+    print(f"Assumptions: long-only, fully invested, constant weights "
+          f"(daily rebalanced) OOS, "
           f"risk-free {100 * RISK_FREE:.0f}%, no costs/taxes, "
           f"split-adjusted closes (not dividend-adjusted)\n")
 
@@ -215,7 +228,8 @@ def run(refresh=False):
     print("\nIn-sample performance (flattering — the optimizer saw this):")
     for label, w in portfolios:
         print("  " + fmt_stats(label, portfolio_stats(w, in_rets)))
-    print("\nOut-of-sample performance (fixed weights, unseen data):")
+    print("\nOut-of-sample performance (constant weights, daily "
+          "rebalanced, no costs, unseen data):")
     for label, w in portfolios:
         print("  " + fmt_stats(label, portfolio_stats(w, out_rets)))
 
