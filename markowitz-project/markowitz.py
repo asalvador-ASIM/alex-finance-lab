@@ -1,13 +1,9 @@
 #!/usr/bin/env python3
 """
-Markowitz Portfolio Optimization — Project 3 (starter)
+Markowitz portfolio optimization.
 
-Source: Nishant Gaire (@nishantaqc) reel shared 2026-12-04, project 1
-of 3. Projects 1-2 (options pricer, pairs trading) are in
-../options-pricer-project/ and ../pairs-trading-project/.
-
-Goal (Alex's words, 2026-12-01): build projects that would look good
-to an employer or to Eller College for getting into finance.
+Project idea from Nishant Gaire's (@nishantaqc) project list, shared
+2026-12-04.
 
 What this does
 --------------
@@ -23,8 +19,8 @@ What this does
    estimates never saw (rebalanced back to target every day, no
    costs), and reports annualised return, volatility, Sharpe, and
    max drawdown for each.
-5. Stress-tests the inputs, because that is the honest core of
-   Markowitz: mu estimated from history is extremely noisy, so the
+5. Stress-tests the inputs, the real weak point of Markowitz:
+   mu estimated from history is extremely noisy, so the
    "optimal" weights swing hard when mu moves a little. Two checks:
    (a) re-optimise max-Sharpe with every mu shifted by +/-2%/yr in
        the direction that hurts each holding most/least, and
@@ -33,8 +29,7 @@ What this does
    A shrinkage-covariance variant (covariance shrunk 20% toward its
    diagonal) is included for the min-vol portfolio.
 
-The lesson to defend in an interview: the optimizer is exact, the
-inputs are not. Min-vol (which ignores mu) is far more stable than
+Takeaway: the optimizer is exact, the inputs are not. Min-vol (which ignores mu) is far more stable than
 max-Sharpe (which leans on the noisiest input). Equal weight is a
 serious benchmark, not a straw man.
 
@@ -43,8 +38,8 @@ the pairs project cache, fetched 2026-12-01/02; split-adjusted, not
 dividend-adjusted). --refresh re-downloads and overwrites the cache;
 LAB_OFFLINE=1 forbids any download.
 
-This is a learning / portfolio project. Not financial advice, not a
-recommendation to hold these weights.
+Paper research only. Not financial advice, not a recommendation to
+hold these weights.
 
 Usage:
     python3 markowitz.py            # full run on cached data
@@ -69,7 +64,7 @@ UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
 TICKERS = ["AAPL", "JPM", "XOM", "JNJ", "WMT", "CAT", "HD", "LLY"]
 IN_SAMPLE_FRAC = 0.60
 TRADING_DAYS = 252
-RISK_FREE = 0.04          # assumption, stated — Sharpe depends on it
+RISK_FREE = 0.04          # assumption; every Sharpe ratio depends on it
 SHRINKAGE = 0.20          # covariance shrinkage toward diagonal
 MU_SHIFT = 0.02           # +/-2%/yr stress on expected returns
 
@@ -225,7 +220,7 @@ def run(refresh=False):
     print("Weights from in-sample estimates:")
     for label, w in portfolios:
         print(f"  {label:28s} {fmt_weights(w)}")
-    print("\nIn-sample performance (flattering — the optimizer saw this):")
+    print("\nIn-sample performance (flattering: the optimizer saw this):")
     for label, w in portfolios:
         print("  " + fmt_stats(label, portfolio_stats(w, in_rets)))
     print("\nOut-of-sample performance (constant weights, daily "
@@ -233,7 +228,7 @@ def run(refresh=False):
     for label, w in portfolios:
         print("  " + fmt_stats(label, portfolio_stats(w, out_rets)))
 
-    print("\nSensitivity 1 — shift mu 2%/yr against/for the "
+    print("\nSensitivity 1: shift mu 2%/yr against/for the "
           "max-Sharpe picks\n(picks -2% and rejects +2%, then the reverse):")
     direction = np.where(w_sharpe > 0.01, 1.0, -1.0)
     w_down = max_sharpe_weights(mu - MU_SHIFT * direction, cov)
@@ -245,7 +240,7 @@ def run(refresh=False):
           f"{100 * max(np.max(np.abs(w_down - w_sharpe)), np.max(np.abs(w_up - w_sharpe))):.1f} "
           f"percentage points.")
 
-    print("\nSensitivity 2 — re-estimate on each half of in-sample:")
+    print("\nSensitivity 2: re-estimate on each half of in-sample:")
     half = split // 2
     mu1, cov1 = annualise(in_rets[:half])
     mu2, cov2 = annualise(in_rets[half:])
@@ -259,8 +254,8 @@ def run(refresh=False):
 
     print("\nRead: compare the two sensitivity blocks. The portfolio "
           "that\nignores mu (min-vol) should move far less than the "
-          "one built on\nmu (max-Sharpe). That stability gap — not "
-          "the frontier picture —\nis the defensible result.")
+          "one built on\nmu (max-Sharpe). That stability gap, not "
+          "the frontier picture,\nis the result that matters.")
 
 
 # ---------------------------------------------------------------- tests

@@ -1,19 +1,15 @@
 #!/usr/bin/env python3
 """
-Pairs Trading — Project 2 (starter)
+Pairs trading: cointegration test and out-of-sample backtest.
 
-Source: Mariana Antaya (@mar_antaya), "Financial Engineering / Projects
-I wish I did sooner," Part 1 — project 2 of 2. Project 1 (options
-pricer) is in ../options-pricer-project/.
-
-Goal (Alex's words, 2026-12-01): build projects that would look good
-to an employer or to Eller College for getting into finance.
+Project idea from Mariana Antaya's (@mar_antaya) "Financial
+Engineering: Projects I wish I did sooner", part 1.
 
 What this does
 --------------
-1. Loads real daily closes for two stocks (default KO / PEP, the
-   reel's example; NVDA / AMD with --pair NVDA AMD).
-2. Tests whether the pair is cointegrated — Engle-Granger two-step:
+1. Loads real daily closes for two stocks (default KO / PEP;
+   NVDA / AMD with --pair NVDA AMD).
+2. Tests whether the pair is cointegrated with the Engle-Granger two-step:
    OLS y = a + b*x, then an Augmented Dickey-Fuller test on the
    residuals. Cointegration is NOT correlation: two stocks can be
    0.95 correlated and still drift apart forever. A cointegrated
@@ -21,7 +17,7 @@ What this does
 3. Backtests a z-score spread rule OUT OF SAMPLE: the hedge ratio
    is fitted on the first 60% of the data, then traded on the
    last 40% it never saw. Signals are computed at the close and
-   executed at the NEXT close — no lookahead.
+   executed at the NEXT close, so there is no lookahead.
 4. Sizes each trade as one unit of the tested spread: shares_y for
    $10,000 of y, hedged with beta x shares_y of x.
 5. Includes transaction costs (5 bps of traded notional per leg per
@@ -36,7 +32,7 @@ KO/PEP/NVDA/AMD: 2021-12-02 to 2026-12-01 (fetched 2026-12-01);
 the other 20 tickers: 2021-12-03 to 2026-12-02 (fetched 2026-12-02);
 1,254 trading days each.
 
-This is a learning / portfolio project. Not financial advice, not
+Paper research only. Not financial advice, not
 a trading signal.
 
 Usage:
@@ -364,11 +360,11 @@ def run(sym_x, sym_y, refresh=False):
               f"({t['hold_days']:3d}d) net ${t['net']:+8.2f}{flag}")
     print()
     if s["n_trades"] == 0:
-        print("VERDICT: no trades fired out-of-sample — the spread never "
+        print("VERDICT: no trades fired out-of-sample; the spread never "
               "reached |z| > 2. That is a result, not a bug.")
     elif s["total_net"] <= 0:
         print("VERDICT: FAILED out-of-sample. Do not tune the thresholds "
-              "until it passes — record the kill and move on.")
+              "until it passes. Record the kill and move on.")
     else:
         print("VERDICT: profitable out-of-sample, but check it before "
               "believing it: is the win rate from a few trades? Would "

@@ -1,9 +1,13 @@
 # Quality-at-a-Discount Screener
 
-Implements Alex's 2026-12-08 framework gates in code. Missing data fails
-closed: an unknown value never passes a gate.
-
 ![Gate funnel on synthetic example input](../docs/assets/screener-hero.png)
+
+My quality-at-a-discount framework (written 2026-12-08) in code. A name
+must clear every quality gate and enough discount tests. Missing data
+fails closed: an unknown value never passes.
+
+**Status:** v1 code, self-tests 3/3. No fundamentals data source, no
+backtest, no performance claim.
 
 ## Rules
 
@@ -37,12 +41,10 @@ Input columns:
 `ticker,roic5y,gm,fcf_conv,nd_ebitda,coverage,ey,fcf_yield,pe,pe_median,pct_below_high`
 (percentages as numbers, e.g. `21` for 21%).
 
-`examples/sample_synthetic.csv` holds **16 made-up tickers (SYN01–SYN16)**
-with invented values chosen to exercise each gate, including blanks that
-must fail. They are not real companies and the output is not a result.
+`examples/sample_synthetic.csv` holds **16 made-up tickers (SYN01-SYN16)**
+with invented values that exercise each gate, including blanks that must
+fail. They are not real companies and the output is not a result.
 
-## Status
+## Scope
 
-v1 code. Framework applied manually in Dec 2026 (paper only). No
-fundamentals data source, no backtest, no performance claim.
-Paper/research only, not advice.
+Paper research only, not advice.

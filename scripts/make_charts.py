@@ -282,9 +282,34 @@ def screener_chart():
     return _save(fig, "screener-hero.png")
 
 
+def social_preview(paths):
+    """1280x640 GitHub social-preview card tiling the four hero charts."""
+    fig = plt.figure(figsize=(12.8, 6.4), dpi=100)
+    fig.patch.set_facecolor("white")
+    fig.text(0.03, 0.93, "alex-finance-lab", fontsize=26, fontweight="bold",
+             color=INK, va="center")
+    fig.text(0.03, 0.865, "Options pricing · Pairs trading · Portfolio "
+             "optimization · Equity screening  |  Python, self-tested, "
+             "reproducible", fontsize=12.5, color=MUTED, va="center")
+    boxes = [(0.02, 0.43), (0.51, 0.43), (0.02, 0.01), (0.51, 0.01)]
+    for (x, y), path in zip(boxes, paths):
+        ax = fig.add_axes([x, y, 0.47, 0.39])
+        ax.imshow(plt.imread(path), interpolation="lanczos")
+        ax.set_axis_off()
+    os.makedirs(OUT, exist_ok=True)
+    out = os.path.join(OUT, "social-preview.png")
+    with plt.rc_context({"savefig.bbox": "standard"}):
+        fig.savefig(out, dpi=100, metadata={"Software": None})
+    plt.close(fig)
+    print(f"wrote {os.path.relpath(out, ROOT)}")
+    return out
+
+
 def main():
     os.environ.setdefault("LAB_OFFLINE", "1")
-    return [options_chart(), pairs_chart(), frontier_chart(), screener_chart()]
+    charts = [options_chart(), pairs_chart(), frontier_chart(),
+              screener_chart()]
+    return charts + [social_preview(charts)]
 
 
 if __name__ == "__main__":

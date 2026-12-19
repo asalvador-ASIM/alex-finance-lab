@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 """
-Cointegration screen — Project 2 extension 1 (README: "Screen honestly
-for a cointegrated pair").
+Cointegration screen over 10 pre-chosen pairs.
 
 Candidate set pre-registered before seeing any result: 10 same-sector
 large-cap pairs, all US-listed and liquid. Same method as
 pairs_trading.py: Engle-Granger on the in-sample first 60% only,
 5% critical value -3.34. Reports ALL pairs, pass and fail.
-Backtests out-of-sample ONLY for pairs that pass — a pair that fails
+Backtests out-of-sample ONLY for pairs that pass; a pair that fails
 the test is never traded, even in the backtest.
 
 Data: Yahoo Finance chart API (free, no key), cached in data/ as
@@ -16,7 +15,7 @@ JSON (fetched 2026-12-02: 1,254 trading days, 2021-12-03 ->
 offline; --refresh re-downloads and OVERWRITES the cache, which
 changes every number downstream.
 
-This is a learning / portfolio project. Not financial advice, not
+Paper research only. Not financial advice, not
 a trading signal.
 
 Usage:

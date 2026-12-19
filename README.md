@@ -1,5 +1,7 @@
 # alex-finance-lab
 
+**Quant finance in Python: options pricing, pairs trading, portfolio optimization and equity screening, each self-tested and reproducible with one command.**
+
 [![tests](https://github.com/asalvador-ASIM/alex-finance-lab/actions/workflows/tests.yml/badge.svg)](https://github.com/asalvador-ASIM/alex-finance-lab/actions/workflows/tests.yml)
 ![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white)
 ![self-tests 20/20](https://img.shields.io/badge/self--tests-20%2F20%20(rerun%202026--12--19)-16a34a)
@@ -7,122 +9,138 @@
 ![no forward test registered](https://img.shields.io/badge/forward%20tests-none%20registered-ea580c)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2563eb)](LICENSE)
 
-**Alex Salvador — quantitative finance portfolio.** Four small, fully
-self-tested projects: an options pricer, a pairs-trading study, a
-Markowitz optimizer and a quality screener. The emphasis is process over
-performance: rules fixed before results, out-of-sample discipline, and
-failures recorded instead of tuned away.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="#1-options-pricer"><img src="docs/assets/options-hero.png" alt="Options payoff vs Black-Scholes value and gamma surface"></a>
+      <br><b>Options pricer.</b> Black-Scholes, binomial tree and Monte Carlo prices agree (Monte Carlo within 2 standard errors); Greeks and implied vol.
+    </td>
+    <td width="50%" valign="top">
+      <a href="#2-pairs-trading"><img src="docs/assets/pairs-hero.png" alt="MA/V spread and rolling z-score"></a>
+      <br><b>Pairs trading.</b> Engle-Granger cointegration screen and an out-of-sample z-score backtest with costs.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="#3-markowitz-portfolio-optimization"><img src="docs/assets/markowitz-hero.png" alt="In-sample efficient frontier"></a>
+      <br><b>Markowitz optimizer.</b> Min-vol and max-Sharpe portfolios, tested out-of-sample and stress-tested on their inputs.
+    </td>
+    <td width="50%" valign="top">
+      <a href="#4-quality-at-a-discount-screener"><img src="docs/assets/screener-hero.png" alt="Screener gate funnel on synthetic input"></a>
+      <br><b>Quality screener.</b> Five quality gates and four discount tests that fail closed on missing data.
+    </td>
+  </tr>
+</table>
 
-Educational and paper-only. Not financial advice, not a trading signal.
+I build small models I can verify, fix my rules before looking at
+results, and record what fails instead of tuning it away. Every chart and
+number here is regenerated from the code and the cached data in this repo.
 
 ```bash
 pip install -r requirements.txt
-python3 run_all.py        # 20 self-tests + every analysis + charts, offline
+python3 run_all.py        # 20 self-tests, every analysis and all charts, offline
 ```
+
+Educational and paper-only. Not financial advice, not a trading signal.
 
 ## Contents
 
-- [Projects at a glance](#projects-at-a-glance)
-- [Results and honest status](#results-and-honest-status)
+- [Results and status](#results-and-status)
 - [1. Options pricer](#1-options-pricer)
 - [2. Pairs trading](#2-pairs-trading)
 - [3. Markowitz portfolio optimization](#3-markowitz-portfolio-optimization)
 - [4. Quality-at-a-discount screener](#4-quality-at-a-discount-screener)
 - [What failed and why](#what-failed-and-why)
 - [Reproduce everything](#reproduce-everything)
-- [Research rules: pre-registration and kill criteria](#research-rules-pre-registration-and-kill-criteria)
+- [Research rules](#research-rules)
 - [Repository layout](#repository-layout)
 
-## Projects at a glance
-
-| Project | Methods | Self-tests |
-|---|---|---|
-| [`options-pricer-project/`](options-pricer-project/) | Black-Scholes, CRR binomial tree, Monte Carlo (antithetic), Greeks, implied vol | 6/6 |
-| [`pairs-trading-project/`](pairs-trading-project/) | Engle-Granger cointegration, ADF (BIC lags), z-score rule, out-of-sample backtest with costs | 5/5 |
-| [`markowitz-project/`](markowitz-project/) | Min-vol / max-Sharpe (SLSQP), covariance shrinkage, input-sensitivity tests | 6/6 |
-| [`quality-screener/`](quality-screener/) | Five quality gates + four discount tests, fails closed on missing data | 3/3 |
-
-## Results and honest status
+## Results and status
 
 Every number below was reproduced by `python3 run_all.py` on 2026-12-19
 (Python 3.9.25 and 3.12.3, numpy 2.0.2, scipy 1.13.1) from the cached
-data in this repo. Test log: [`docs/TESTING.md`](docs/TESTING.md).
-Status detail: [`docs/RESULTS.md`](docs/RESULTS.md).
+data in this repo. Test log: [`docs/TESTING.md`](docs/TESTING.md). Detail:
+[`docs/RESULTS.md`](docs/RESULTS.md).
 
 | Project | Reproduced result | Status |
 |---|---|---|
-| Options pricer | ATM call (S=K=100, T=0.5, r=5%, σ=20%): Black-Scholes $6.8887, binomial(500) $6.8859, Monte Carlo $6.9044 (SE $0.0220). Put-call parity < 1e-8. | Complete starter. No market-quote comparison yet. |
-| Pairs trading | KO/PEP and NVDA/AMD **not cointegrated** (ADF −2.88, −2.34 vs −3.34). Screen of 10 pre-chosen pairs: **1/10 passes** (MA/V, ADF −3.81). MA/V out-of-sample with corrected sizing: 8 trades, +$401.39 (+2.01% of $20,000), max DD −3.43%. | Hedge-sizing bug fixed 2026-12-19; older P&L withdrawn. The out-of-sample window was seen during development, so this is **development data, not a performance claim.** |
-| Markowitz | Out-of-sample Sharpe (constant weights, daily rebalanced, zero cost, rf 4%): min-vol 1.35, max-Sharpe 1.09 (1.74 in-sample), equal weight 1.05. | Reproduced exactly. Buy-and-hold and boundary reruns pending. One bullish window. |
-| Quality screener | Gates implemented and tested; demo on 16 synthetic tickers. | No real-data backtest. No performance claim. |
+| Options pricer | ATM call (S=K=100, T=0.5, r=5%, σ=20%): Black-Scholes $6.8887, binomial(500) $6.8859, Monte Carlo $6.9044 (SE $0.0220). Put-call parity < 1e-8. | Complete starter. No market-quote comparison yet. Self-tests 6/6. |
+| Pairs trading | KO/PEP and NVDA/AMD **not cointegrated** (ADF −2.88, −2.34 vs −3.34). Screen of 10 pre-chosen pairs: **1/10 passes** (MA/V, ADF −3.81). MA/V with corrected sizing, on already-seen development data: 8 trades, +$401.39 (+2.01% of $20,000), max DD −3.43%; not evidence of an edge. | Hedge-sizing bug fixed 2026-12-19; older P&L withdrawn. The out-of-sample window was seen during development, so this is **development data, not a performance claim.** Self-tests 5/5. |
+| Markowitz | Out-of-sample Sharpe (constant weights, daily rebalanced, zero cost, rf 4%): min-vol 1.35, max-Sharpe 1.09 (1.74 in-sample), equal weight 1.05. | Reproduced exactly. Buy-and-hold and boundary reruns pending. One bullish window. Self-tests 6/6. |
+| Quality screener | Gates implemented and tested; demo on 16 synthetic tickers. | No real-data backtest, no performance claim. Self-tests 3/3. |
 
-No forward test is registered. See
-[pre-registration](docs/PREREGISTRATION.md).
+No forward test is registered; see [pre-registration](docs/PREREGISTRATION.md).
 
 ## 1. Options pricer
 
 ![Options payoff vs Black-Scholes value and gamma surface](docs/assets/options-hero.png)
 
-Three independent pricing methods that must agree. A bug shows up as a
-disagreement instead of a good-looking number. The gamma surface shows
-why short-dated at-the-money options are the hardest to hedge.
+Black-Scholes, a CRR binomial tree and antithetic Monte Carlo, plus Greeks
+and implied vol. The three methods must agree, so a bug shows up as a
+disagreement. The gamma surface shows why short-dated at-the-money options
+are the hardest to hedge.
 [Project README](options-pricer-project/README.md)
 
 ## 2. Pairs trading
 
 ![MA/V spread and rolling z-score with out-of-sample trades](docs/assets/pairs-hero.png)
 
-The reel's textbook pairs (KO/PEP, NVDA/AMD) fail cointegration and lose
-money out-of-sample. An honest 10-pair screen fixed before seeing results
-finds one passer, MA/V. That is about what chance alone would produce at
-a 5% test size (≈0.5 false passes expected), so it needs a forward window
-before anyone believes it. [Project README](pairs-trading-project/README.md) ·
+Engle-Granger cointegration (ADF with BIC lag selection), a z-score rule
+and an out-of-sample backtest with costs. The textbook pairs (KO/PEP,
+NVDA/AMD) fail cointegration and lose money out-of-sample. A 10-pair
+screen I fixed before seeing results finds one passer, MA/V, which is
+about what chance produces at a 5% test size (≈0.5 false passes expected).
+It needs a registered forward window before it means anything.
+[Project README](pairs-trading-project/README.md) ·
 [Screen write-up](pairs-trading-project/screen-2026-12-02.md)
 
 ## 3. Markowitz portfolio optimization
 
 ![In-sample efficient frontier with min-vol, max-Sharpe and equal-weight portfolios](docs/assets/markowitz-hero.png)
 
-The optimizer is exact; the inputs are not. Each expected return carries
-a 10–17%/yr standard error. Max-Sharpe, which leans hardest on those
-inputs, swings 22.0 pp in mean weight between in-sample halves, against
-8.6 pp for min-vol. [Project README](markowitz-project/README.md)
+Long-only min-vol and max-Sharpe portfolios (SciPy SLSQP), covariance
+shrinkage and input-sensitivity tests. The optimizer is exact; the inputs
+are not. Each expected return carries a 10-17%/yr standard error, and
+max-Sharpe, which leans hardest on those inputs, swings 22.0 pp in mean
+weight between in-sample halves against 8.6 pp for min-vol.
+[Project README](markowitz-project/README.md)
 
 ## 4. Quality-at-a-discount screener
 
 ![Gate funnel on synthetic example input](docs/assets/screener-hero.png)
 
-Alex's 2026-12-08 framework in code. Missing data fails a gate rather
-than passing on unknown. The funnel uses **made-up tickers** to
-illustrate the gates; it is not a result. [Project README](quality-screener/README.md)
+My 2026-12-08 quality-at-a-discount framework in code. Missing data fails
+a gate instead of passing on unknown. The funnel uses **made-up tickers**
+to illustrate the gates; it is not a result.
+[Project README](quality-screener/README.md)
 
 ## What failed and why
 
 1. **Pairs hedge sizing was wrong (fixed 2026-12-19).** The backtest sized
-   the hedge leg as `shares_x = beta × capital / price_x`. The hedge ratio
-   comes from regressing price on price, so it is a *share* ratio; the
-   correct hedge is `shares_x = beta × shares_y`. The old code traded a
-   position that was not the spread the cointegration test approved, so
-   every pairs P&L figure published before 2026-12-19 is withdrawn and not
-   quoted anywhere in this repo. A self-test now checks that each trade's
-   P&L equals `shares_y × change in spread`, and it fails on the old
-   formula. The fix flipped MA/V's out-of-sample sign, which is exactly why
-   that window now counts as development data.
-2. **The reel's example pairs are not cointegrated.** KO/PEP (correlation
-   0.255) and NVDA/AMD (0.787) both fail Engle-Granger at 5% and both lose
-   money out-of-sample even with corrected sizing. Correlation is not
-   cointegration.
-3. **Max-Sharpe does not survive contact with new data.** Its Sharpe falls
-   from 1.74 in-sample to 1.09 out-of-sample, because it optimizes the
-   noisiest input. Min-vol, which ignores expected returns, holds up best.
-4. **A docs error in Markowitz.** The README said "no rebalancing"; the code
-   applies constant weights every day (daily rebalancing, zero cost). The
-   numbers were right for the code; the description is now corrected.
+   the hedge leg as `shares_x = beta × capital / price_x`. beta comes from
+   regressing price on price, so it is a *share* ratio and the correct
+   hedge is `shares_x = beta × shares_y`. The old code traded a position
+   other than the spread the cointegration test approved, so every pairs
+   P&L figure published before 2026-12-19 is withdrawn and not quoted
+   anywhere here. A self-test now checks that each trade's P&L equals
+   `shares_y × change in spread`, and it fails on the old formula. The fix
+   flipped MA/V's out-of-sample sign, which is why that window now counts
+   as development data.
+2. **The textbook pairs are not cointegrated.** KO/PEP (correlation 0.255)
+   and NVDA/AMD (0.787) both fail Engle-Granger at 5% and both lose money
+   out-of-sample even with corrected sizing.
+3. **Max-Sharpe did not hold up out-of-sample.** Its Sharpe fell from 1.74
+   in-sample to 1.09 out-of-sample because it optimizes the noisiest
+   input. Min-vol, which ignores expected returns, held up best.
+4. **The Markowitz docs were wrong about rebalancing.** They said "no
+   rebalancing", but the code applies constant weights every day (daily
+   rebalancing at zero cost). The numbers matched the code; the
+   description is now corrected.
 5. **The cointegration screen was not reproducible.** `screen_pairs.py`
    re-downloaded and overwrote the price cache on every run. It now reads
-   the cache by default; `--refresh` is opt-in.
-6. **The screener has never met real data.** No fundamentals backtest exists,
-   so it makes no performance claim.
+   the cache by default, and `--refresh` is opt-in.
+6. **The screener has never met real data.** There is no fundamentals
+   backtest, so it makes no performance claim.
 
 ## Reproduce everything
 
@@ -135,20 +153,20 @@ python3 run_all.py            # or: python3 run_all.py --tests
 ```
 
 `run_all.py` sets `LAB_OFFLINE=1`, so it uses only the cached Yahoo closes
-in `*/data/` and fails rather than downloading. It runs the 20 self-tests,
-every analysis, and regenerates the four charts in `docs/assets/` via
-`scripts/make_charts.py` (byte-identical on rerun on the same machine). Exit code is non-zero
-if any step fails.
+in `*/data/` and fails instead of downloading. It runs the 20 self-tests
+and every analysis, and regenerates the four charts in `docs/assets/` with
+`scripts/make_charts.py` (byte-identical on rerun on the same machine).
+The exit code is non-zero if any step fails.
 
-## Research rules: pre-registration and kill criteria
+## Research rules
 
-- Out-of-sample windows that have been looked at are **development data**.
-  New performance claims need a forward window registered *before* it
-  starts, in Alex's own words: [`docs/PREREGISTRATION.md`](docs/PREREGISTRATION.md).
-- Kill criteria are written down before results (same doc). A pair that
-  fails cointegration is never traded; a strategy that loses out-of-sample
-  after costs is killed, not re-tuned.
-- Summer 2027 sells process, not performance.
+- An out-of-sample window that has been looked at is **development
+  data**. A performance claim needs a forward window registered before it
+  starts: [`docs/PREREGISTRATION.md`](docs/PREREGISTRATION.md).
+- Kill criteria are written down before results (same document). A pair
+  that fails cointegration is never traded, and a strategy that loses
+  out-of-sample after costs is killed, not re-tuned.
+- The goal is a sound process, not a headline return.
 
 ## Repository layout
 
