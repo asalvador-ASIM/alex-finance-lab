@@ -1,4 +1,0 @@
-# Cursor + Claude review prompt — alex-finance-lab
-Paste into Cursor with repo open. Roles: Claude = reviewer/polisher, Alex = owner, Muse = auditor.
-Tasks: 1) Triple-check: fresh clone, run all self-tests, fix failures, no return claims without rerun evidence. 2) Visuals: README hero chart per project (options payoff/Greeks surface, pairs spread+z-score, efficient frontier, screener gate funnel), generated from code, saved docs/assets/, embedded README. 3) Polish: README badges, table of contents, results table honest status, code style pass, docstrings, requirements pinned. 4) Separation touches: pre-registration doc, kill criteria, what failed and why section, reproducibility one-command run. 5) Do NOT register forward test, do NOT quote superseded pairs P&L, do NOT invent metrics.
-Deliver: diff summary, test output, screenshot list, push checklist for Alex.

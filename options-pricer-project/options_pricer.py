@@ -1,6 +1,8 @@
 """
-Options pricer — Project 1 from Mariana Antaya's
-"Financial Engineering / Projects I wish I did sooner" (Part 1).
+European options pricer.
+
+Project idea from Mariana Antaya's (@mar_antaya) "Financial
+Engineering: Projects I wish I did sooner", part 1.
 
 What this is
 ------------
@@ -12,13 +14,12 @@ independent methods that must agree:
   2. Cox-Ross-Rubinstein binomial tree
   3. Monte Carlo simulation (antithetic variates, seeded)
 
-If the three disagree, something is wrong — that convergence
-check is the point of the project, and it is what you defend
-in an interview.
+If the three disagree, something is wrong. That convergence
+check is the point of the project.
 
 Assumptions (state them out loud, don't hide them)
 ---------------------------------------------------
-* European exercise only (no early exercise — no American pricing here).
+* European exercise only (no American pricing here).
 * Constant risk-free rate r and constant volatility sigma.
 * No dividends (q = 0). Add a dividend yield later as an extension.
 * Lognormal underlying, no jumps, frictionless market, no taxes/fees.
@@ -65,8 +66,8 @@ def black_scholes(S, K, T, r, sigma, option="call"):
 def greeks(S, K, T, r, sigma, option="call"):
     """Delta, gamma, vega, theta (per day), rho for a European option.
 
-    Vega is per 1.00 (100 vol points) — divide by 100 for per-1%-point.
-    Rho is per 1.00 (100 rate points) — divide by 100 for per-1%-point.
+    Vega is per 1.00 (100 vol points); divide by 100 for per-1%-point.
+    Rho is per 1.00 (100 rate points); divide by 100 for per-1%-point.
     """
     d1, d2 = _d1_d2(S, K, T, r, sigma)
     pdf_d1 = norm.pdf(d1)
