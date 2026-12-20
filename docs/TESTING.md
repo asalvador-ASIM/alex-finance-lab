@@ -34,5 +34,8 @@ Charts are byte-identical across reruns of `scripts/make_charts.py` on
 the same machine (here, on both Python versions). On other hardware the
 efficient-frontier PNG can differ in its bytes because SLSQP output varies
 in the last floating-point bits; the plotted results do not change.
-CI (`.github/workflows/tests.yml`) runs `python run_all.py` on Python 3.9
-and 3.12 and checks that the cached price data is unchanged.
+CI (`.github/workflows/tests.yml`, shown as the "tests 20/20" badge) runs
+`python run_all.py` on Python 3.9 and 3.12 and checks that the cached price
+data is unchanged. `run_all.py` exits non-zero unless exactly 20 self-tests
+pass (`EXPECTED_SELF_TESTS`), so the badge count is enforced by CI rather
+than written by hand.
