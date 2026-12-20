@@ -63,8 +63,8 @@ deliberately no stop-loss, so the cost of trading a non-cointegrated
 spread stays visible.
 
 Both pairs fail cointegration, so under my
-[kill criteria](../docs/PREREGISTRATION.md) they are never traded. The
-backtest exists only to show what that rule saves.
+[kill criteria](../docs/PREREGISTRATION.md) they should never be traded.
+The backtest exists only to show what that rule saves.
 
 The 10-pair screen found one pair that passes, MA/V. Its results and why
 they are not a performance claim are in

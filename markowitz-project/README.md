@@ -46,6 +46,10 @@ are wider than most of the differences between the inputs.
 Min-vol puts 42.4% in JNJ and 21.4% in WMT. Max-Sharpe concentrates in
 LLY 37.0%, WMT 34.7%, XOM 15.8% and CAT 12.5%, and zeroes the other four.
 
+Method for every out-of-sample number below: constant weights, daily
+rebalanced, zero costs, risk-free 4%, split-adjusted closes, cached data;
+run 2026-12-04, reproduced exactly 2026-12-19.
+
 | Portfolio | In-sample Sharpe | OOS return/yr | OOS vol | OOS Sharpe | OOS max DD |
 |---|---|---|---|---|---|
 | Minimum volatility | 0.85 | 24.3% | 15.0% | 1.35 | −13.7% |

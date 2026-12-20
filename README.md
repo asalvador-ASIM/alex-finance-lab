@@ -2,9 +2,8 @@
 
 **Quant finance in Python: options pricing, pairs trading, portfolio optimization and equity screening, each self-tested and reproducible with one command.**
 
-[![tests](https://github.com/asalvador-ASIM/alex-finance-lab/actions/workflows/tests.yml/badge.svg)](https://github.com/asalvador-ASIM/alex-finance-lab/actions/workflows/tests.yml)
+[![tests: 20/20 (CI)](https://github.com/asalvador-ASIM/alex-finance-lab/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/asalvador-ASIM/alex-finance-lab/actions/workflows/tests.yml)
 ![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white)
-![self-tests 20/20](https://img.shields.io/badge/self--tests-20%2F20%20(rerun%202026--12--19)-16a34a)
 ![runs offline](https://img.shields.io/badge/data-cached%2C%20runs%20offline-6b7280)
 ![no forward test registered](https://img.shields.io/badge/forward%20tests-none%20registered-ea580c)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2563eb)](LICENSE)
@@ -32,14 +31,16 @@
   </tr>
 </table>
 
+Reproduce everything (20 self-tests, every analysis, all charts; offline):
+
+```bash
+git clone https://github.com/asalvador-ASIM/alex-finance-lab.git && cd alex-finance-lab
+pip install -r requirements.txt && python3 run_all.py
+```
+
 I build small models I can verify, fix my rules before looking at
 results, and record what fails instead of tuning it away. Every chart and
 number here is regenerated from the code and the cached data in this repo.
-
-```bash
-pip install -r requirements.txt
-python3 run_all.py        # 20 self-tests, every analysis and all charts, offline
-```
 
 Educational and paper-only. Not financial advice, not a trading signal.
 
@@ -102,7 +103,8 @@ Long-only min-vol and max-Sharpe portfolios (SciPy SLSQP), covariance
 shrinkage and input-sensitivity tests. The optimizer is exact; the inputs
 are not. Each expected return carries a 10-17%/yr standard error, and
 max-Sharpe, which leans hardest on those inputs, swings 22.0 pp in mean
-weight between in-sample halves against 8.6 pp for min-vol.
+weight between in-sample halves against 8.6 pp for min-vol (in-sample
+2021-12-06 to 2024-11-29; rerun 2026-12-19).
 [Project README](markowitz-project/README.md)
 
 ## 4. Quality-at-a-discount screener
@@ -115,6 +117,8 @@ to illustrate the gates; it is not a result.
 [Project README](quality-screener/README.md)
 
 ## What failed and why
+
+Figures in this section are from the 2026-12-19 rerun on cached data.
 
 1. **Pairs hedge sizing was wrong (fixed 2026-12-19).** The backtest sized
    the hedge leg as `shares_x = beta × capital / price_x`. beta comes from
