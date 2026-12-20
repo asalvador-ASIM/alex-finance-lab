@@ -1,6 +1,7 @@
-# The README badge shows this name; run_all.py fails unless exactly 20
-# self-tests pass, so the count in the name is enforced.
-name: "tests: 20/20"
+# run_all.py fails unless exactly 20 self-tests pass, so the README's
+# "tests 20/20" badge (this workflow's status on main) is green only while
+# the count holds.
+name: "tests 20/20"
 
 on:
   push:

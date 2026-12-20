@@ -2,7 +2,7 @@
 
 **Quant finance in Python: options pricing, pairs trading, portfolio optimization and equity screening, each self-tested and reproducible with one command.**
 
-[![tests: 20/20 (CI)](https://github.com/asalvador-ASIM/alex-finance-lab/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/asalvador-ASIM/alex-finance-lab/actions/workflows/tests.yml)
+[![tests 20/20 (CI)](https://img.shields.io/github/actions/workflow/status/asalvador-ASIM/alex-finance-lab/tests.yml?branch=main&label=tests%2020%2F20)](https://github.com/asalvador-ASIM/alex-finance-lab/actions/workflows/tests.yml)
 ![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white)
 ![runs offline](https://img.shields.io/badge/data-cached%2C%20runs%20offline-6b7280)
 ![no forward test registered](https://img.shields.io/badge/forward%20tests-none%20registered-ea580c)
